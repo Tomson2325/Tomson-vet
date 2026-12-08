@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tomson Vet AI</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f0f7f0;margin:0;padding:0}
+header{background:#1a7a3a;color:white;padding:18px;text-align:center}
+header h1{margin:0;font-size:24px}
+header p{margin:5px 0 0;opacity:.9}
+#chat{max-width:650px;margin:15px auto;padding:0 12px 90px}
+.msg{background:white;padding:12px 14px;border-radius:12px;margin:10px 0;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.user{background:#dcf8c6;margin-left:40px}
+.bot{margin-right:20px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.quick button{background:#e6f4ea;border:1px solid #1a7a3a;color:#1a7a3a;padding:8px 12px;border-radius:20px;cursor:pointer}
+#inputBar{position:fixed;bottom:0;left:0;right:0;background:white;padding:10px;display:flex;gap:8px;box-shadow:0 -1px 5px rgba(0,0,0,.1)}
+#inputBar input{flex:1;padding:12px;border:1px solid #ccc;border-radius:25px;outline:none}
+#inputBar button{background:#1a7a3a;color:white;border:none;padding:12px 18px;border-radius:25px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>🐄 Tomson Vet AI</h1><p>Uliza swali lolote kuhusu Kuku, Ng'ombe, Mbuzi, Paka, Mbwa, Samaki</p></header>
+<div id="chat">
+<div class="msg bot"><b>Karibu! Mimi ni Tomson Vet AI.</b><br>Uliza swali lolote kuhusu mifugo - nitakujibu.<br>Mfano: Kuku hawatagi? Ng'ombe mgonjwa?</div>
+<div class="quick">
+<button onclick="ask('Kuku hawatagi?')">Kuku hawatagi?</button>
+<button onclick="ask('Ng\'ombe mgonjwa?')">Ng'ombe mgonjwa?</button>
+<button onclick="ask('Mbuzi anahara?')">Mbuzi anahara?</button>
+<button onclick="ask('Nifundishe chanjo')">Nifundishe chanjo</button>
+</div>
+</div>
+<div id="inputBar"><input id="q" placeholder="Andika swali lako hapa..."><button onclick="send()">Tuma</button></div>
+<script>
+function add(text,cls){var d=document.createElement('div');d.className='msg '+cls;d.innerHTML=text;document.getElementById('chat').appendChild(d);window.scrollTo(0,document.body.scrollHeight);}
+function answer(q){
+ q=q.toLowerCase();
+ if(q.includes('kuku') && q.includes('tagi')) return '<b>Kuku hawatagi:</b><br>1. Chakula duni - wape chakula cha kutaga (layers mash).<br>2. Mwangaza mdogo - wanahitaji mwanga masaa 14-16.<br>3. Umri - kuku chini ya miezi 5 au juu ya miaka 2 hutaga kidogo.<br>4. Stress, magonjwa au minyoo.';
+ if(q.includes("ng'ombe") || q.includes('ngombe')) return '<b>Ng\'ombe mgonjwa:</b><br>Angalia dalili: homa, hapendi kula, anatokwa machozi/kamasi, anahara au anavimbiwa.<br>Mpe maji safi, mtenganishe na wengine, kisha mpigie daktari wa mifugo haraka. Usimpe dawa bila ushauri.';
+ if(q.includes('mbuzi') && q.includes('hara')) return '<b>Mbuzi anahara:</b><br>Sababu kubwa: chakula kibovu, maji machafu, minyoo au mabadiliko ya chakula ghafla.<br>Mpe maji safi yenye chumvi kidogo (ORS), mpe majani makavu, usimpe majani mabichi. Kama damu iko kwenye kinyesi au siku 2 haiponi, mpigie daktari.';
+ if(q.includes('chanjo')) return '<b>Chanjo muhimu:</b><br><b>Kuku:</b> Newcastle siku ya 14 na 21, Gumboro siku 14.<br><b>Mbuzi/Ng\'ombe:</b> Chumvi (Anthrax), homa ya mapafu, na mdomo na miguu. Uliza daktari wa mifugo wa karibu nawe ratiba ya eneo lako.';
+ if(q.includes('mbwa') || q.includes('paka')) return 'Kwa Mbwa na Paka: Hakikisha chanjo ya kichaa cha mbwa kila mwaka, dawa ya minyoo kila miezi 3, na chakula safi. Kama hataki kula siku 2, mpeleke kwa daktari.';
+ return 'Asante kwa swali lako: "<b>'+q+'</b>".<br><br>Kwa ujumla kwa mifugo: hakikisha chakula bora, maji safi kila siku, usafi wa banda, na chanjo kwa wakati. Kama mnyama hataki kula, ana homa, au anahara siku zaidi ya 2, mpigie daktari wa mifugo haraka. Unaweza kuniuliza tena kwa undani - mfano "Kuku hawatagi?"';
+}
+function send(){var i=document.getElementById('q');if(!i.value.trim())return;add(i.value,'user');var q=i.value;i.value='';setTimeout(()=>add(answer(q),'bot'),400);}
+function ask(t){document.getElementById('q').value=t;send();}
+document.getElementById('q').addEventListener('keypress',function(e){if(e.key==='Enter')send();});
+</script>
+</body>
+</html>

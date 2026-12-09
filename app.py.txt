@@ -1,0 +1,70 @@
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+import os
+
+# Groq client - itakua inatumia GROQ_API_KEY kutoka Render
+try:
+    from groq import Groq
+    client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+    HAS_GROQ = True
+except Exception as e:
+    print("Groq haikupatikana:", e)
+    HAS_GROQ = False
+
+app = Flask(__name__)
+CORS(app)
+
+# Kumbukumbu ya mazungumzo - kwa kila mtu
+conversations = {}
+
+SYSTEM_PROMPT = """Wewe ni Tomson Vet AI, daktari wa mifugo wa Tanzania.
+Jibu kwa Kiswahili rahisi, cha kirafiki, kama rafiki anayejua mifugo.
+Kwanza eleza swali vizuri, usirukie ugonjwa.
+Kama mtu anauliza 'Mbuzi ni nini?' eleza mbuzi ni nini kwanza.
+Kama anauliza kuhusu ugonjwa, uliza dalili, halafu toa ushauri.
+Mwisho wa kila jibu, uliza swali la kufuatilia.
+Usijifanye wewe ni binadamu, wewe ni msaidizi wa mifugo.
+"""
+
+@app.route("/")
+def home():
+    return jsonify({"status": "Tomson Vet AI inafanya kazi!"})
+
+@app.route("/chat", methods=["POST"])
+def chat():
+    data = request.get_json() or {}
+    user_id = data.get("user_id", "default")
+    message = data.get("message", "")
+
+    if not message:
+        return jsonify({"reply": "Niambie, mnyama wako ana shida gani?"})
+    
+    if user_id not in conversations:
+        conversations[user_id] = []
+    
+    conversations[user_id].append({"role": "user", "content": message})
+    # Weka kumbukumbu ya mwisho 10 tu ili isije ikawa kubwa
+    history = conversations[user_id][-10:]
+
+    if not HAS_GROQ:
+        reply = "Samahani, mfumo wa ubongo (Groq Key) bado haujawekwa. Weka GROQ_API_KEY kwenye Render."
+        return jsonify({"reply": reply})
+
+    try:
+        completion = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=[{"role": "system", "content": SYSTEM_PROMPT}] + history,
+            temperature=0.7,
+            max_tokens=800
+        )
+        reply = completion.choices[0].message.content
+    except Exception as e:
+        print("Kosa:", e)
+        reply = "Samahani, kuna tatizo kidogo kwenye mtandao. Jaribu tena baadae."
+
+    conversations[user_id].append({"role": "assistant", "content": reply})
+    return jsonify({"reply": reply})
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
